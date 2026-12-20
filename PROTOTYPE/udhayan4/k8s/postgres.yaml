@@ -1,0 +1,65 @@
+# Minimal PostgreSQL manifest for self-hosted / free-tier K3s testing.
+# Never commit real passwords — replace the Secret via kubectl or sealed-secrets.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: cloud-ogh-postgres-secret
+type: Opaque
+stringData:
+  POSTGRES_DB: cloud_ogh
+  POSTGRES_USER: cloud_ogh_app
+  POSTGRES_PASSWORD: "CHANGE_ME_BEFORE_APPLY"
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: cloud-ogh-postgres
+spec:
+  serviceName: cloud-ogh-postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cloud-ogh-postgres
+  template:
+    metadata:
+      labels:
+        app: cloud-ogh-postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports:
+            - containerPort: 5432
+              name: postgres
+          envFrom:
+            - secretRef:
+                name: cloud-ogh-postgres-secret
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          volumeMounts:
+            - name: pgdata
+              mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+    - metadata:
+        name: pgdata
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 5Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cloud-ogh-postgres
+spec:
+  selector:
+    app: cloud-ogh-postgres
+  ports:
+    - port: 5432
+      targetPort: postgres
