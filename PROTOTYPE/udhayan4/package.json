@@ -9,6 +9,6 @@
   },
   "scripts": {
     "start": "node src/server.ts",
-    "test": "node --test tests/csi.test.ts"
+    "test": "node --test tests/csi.test.ts tests/csi-extended.test.ts"
   }
 }

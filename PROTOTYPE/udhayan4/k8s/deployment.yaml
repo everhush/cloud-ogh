@@ -1,0 +1,107 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cloud-ogh-csi-config
+  labels:
+    app: cloud-ogh-csi
+data:
+  PORT: "8787"
+  CSI_DATA_RESIDENCY: "ap-mumbai-1"
+  # Replace with your own free-tier HTTPS origin before applying:
+  CSI_ISSUER: "https://csi.example.invalid"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cloud-ogh-csi
+  labels:
+    app: cloud-ogh-csi
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cloud-ogh-csi
+  template:
+    metadata:
+      labels:
+        app: cloud-ogh-csi
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: csi-provider
+          image: ghcr.io/udhayan4/cloud-ogh-csi:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8787
+          envFrom:
+            - configMapRef:
+                name: cloud-ogh-csi-config
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "250m"
+              memory: "256Mi"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cloud-ogh-csi
+  labels:
+    app: cloud-ogh-csi
+spec:
+  selector:
+    app: cloud-ogh-csi
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: cloud-ogh-csi
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+spec:
+  tls:
+    - hosts:
+        - csi.example.invalid
+      secretName: cloud-ogh-csi-tls
+  rules:
+    - host: csi.example.invalid
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: cloud-ogh-csi
+                port:
+                  number: 80
