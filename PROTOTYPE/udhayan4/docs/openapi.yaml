@@ -1,0 +1,283 @@
+openapi: 3.1.0
+info:
+  title: Cloud-OGH CSI (Cloud Services Interface)
+  version: 1.0.0-draft
+  description: >
+    Provider-neutral, Zero-Media Cloud Services Interface for local-first
+    streaming clients such as OGH (org.aossie.ogh).
+  license:
+    name: Apache-2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0
+servers:
+  - url: https://api.example.invalid
+    description: Replace with your own free-tier HTTPS provider deployment
+paths:
+  /.well-known/csi.json:
+    get:
+      summary: Discover provider metadata, endpoints, and signed capabilities
+      responses:
+        "200":
+          description: Signed CSI capability envelope
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DiscoveryEnvelope"
+  /v1/oauth/token:
+    post:
+      summary: Exchange OAuth 2.0 PKCE code or refresh token
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [grant_type, client_id]
+              properties:
+                grant_type:
+                  type: string
+                  enum: [authorization_code, refresh_token]
+                client_id:
+                  type: string
+                code:
+                  type: string
+                code_verifier:
+                  type: string
+                redirect_uri:
+                  type: string
+                refresh_token:
+                  type: string
+      responses:
+        "200":
+          description: Short-lived access token and rotating refresh token
+        "400":
+          $ref: "#/components/responses/CsiError"
+  /v1/auth/revoke:
+    post:
+      summary: Revoke tokens and purge transient user buffers
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Revocation confirmed with cryptographic purge receipt
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PurgeReceipt"
+        "401":
+          $ref: "#/components/responses/CsiError"
+  /v1/capabilities:
+    get:
+      summary: Account-scoped capability list and current platform support
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/CsiVersion"
+      responses:
+        "200":
+          description: Effective capabilities for the authenticated account
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [csi_version, subject, capabilities]
+                properties:
+                  csi_version: { type: string, example: "1.0" }
+                  subject: { type: string }
+                  capabilities:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Capability"
+        "401":
+          $ref: "#/components/responses/CsiError"
+        "426":
+          $ref: "#/components/responses/CsiError"
+  /v1/events:
+    get:
+      summary: Monotonic CSI-Sync event stream with gap recovery
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/CsiVersion"
+        - name: session_id
+          in: query
+          required: true
+          schema: { type: string }
+        - name: after_seq
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0, default: 0 }
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 200, default: 100 }
+      responses:
+        "200":
+          description: Ordered events with next_seq cursor and gap indicator
+        "401":
+          $ref: "#/components/responses/CsiError"
+  /v1/chat/replies:
+    post:
+      summary: Send a reply to one explicit target connection (no reply-to-all)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/CsiVersion"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [session_id, target_connection_id, text]
+              properties:
+                session_id: { type: string }
+                target_connection_id: { type: string }
+                reply_to_message_id: { type: string }
+                text: { type: string, minLength: 1, maxLength: 500 }
+      responses:
+        "202":
+          description: Reply accepted and queued/dispatched to single target
+        "400":
+          $ref: "#/components/responses/CsiError"
+        "403":
+          $ref: "#/components/responses/CsiError"
+  /v1/moderation/actions:
+    post:
+      summary: Execute a persistent moderation action (filter, timeout, delete)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/CsiVersion"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [target_connection_id, action, reason]
+              properties:
+                target_connection_id: { type: string }
+                action: { type: string, enum: [delete_message, timeout_user, add_filter] }
+                target_user_id: { type: string }
+                target_message_id: { type: string }
+                pattern: { type: string }
+                duration_seconds: { type: integer, minimum: 1 }
+                reason: { type: string }
+      responses:
+        "200":
+          description: Moderation action applied
+        "403":
+          $ref: "#/components/responses/CsiError"
+  /v1/analytics/sessions/{session_id}:
+    get:
+      summary: Retrieve aggregate metadata analytics (no media archives)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/CsiVersion"
+        - name: session_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Aggregate session metrics
+  /v1/notifications/preferences:
+    put:
+      summary: Update notification preferences (promotional strictly opt-in)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/CsiVersion"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [promotional_opt_in]
+              properties:
+                promotional_opt_in: { type: boolean, default: false }
+                maintenance_alerts: { type: boolean, default: true }
+                capability_changes: { type: boolean, default: true }
+      responses:
+        "200":
+          description: Preferences saved
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    CsiVersion:
+      name: CSI-Version
+      in: header
+      required: true
+      schema: { type: string, enum: ["1"] }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: { type: string, minLength: 8, maxLength: 128 }
+  responses:
+    CsiError:
+      description: Standardized CSI error envelope
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error:
+                type: object
+                required: [code, message, retryable, csi_version, request_id]
+                properties:
+                  code: { type: string }
+                  message: { type: string }
+                  retryable: { type: boolean }
+                  csi_version: { type: string }
+                  request_id: { type: string }
+  schemas:
+    Capability:
+      type: object
+      required: [id, model, status, fallback_mode, transient_ttl_seconds]
+      properties:
+        id:
+          type: string
+          enum:
+            - chat.unified
+            - chat.moderation
+            - bot.automation
+            - analytics.history
+            - ai.transcription
+            - ai.translation
+            - ai.summary
+            - ai.clips
+            - avatar.vtubing
+            - provider.notifications
+        model: { type: string, enum: [feature, byo_resource] }
+        status: { type: string, enum: [available, degraded, unsupported, coming_soon] }
+        required_scopes: { type: array, items: { type: string } }
+        transient_ttl_seconds: { type: integer, minimum: 0 }
+        fallback_mode: { type: string, enum: [local_continue, read_only] }
+    DiscoveryEnvelope:
+      type: object
+      required: [csi_version, supported_versions, issuer, media_retention_seconds, capabilities]
+      properties:
+        csi_version: { type: string, example: "1.0" }
+        supported_versions: { type: array, items: { type: string } }
+        issuer: { type: string, format: uri }
+        authorization_endpoint: { type: string, format: uri }
+        token_endpoint: { type: string, format: uri }
+        revocation_endpoint: { type: string, format: uri }
+        jwks_uri: { type: string, format: uri }
+        data_residency: { type: string }
+        media_retention_seconds: { type: integer, const: 0 }
+        capabilities:
+          type: array
+          items: { $ref: "#/components/schemas/Capability" }
+        signature: { type: string }
+    PurgeReceipt:
+      type: object
+      required: [receipt_id, revoked_at, subject_hash, transient_buffers_purged]
+      properties:
+        receipt_id: { type: string }
+        revoked_at: { type: string, format: date-time }
+        subject_hash: { type: string }
+        transient_buffers_purged: { type: integer, minimum: 0 }
