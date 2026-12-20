@@ -225,17 +225,29 @@ export function createCsiApp(config: CsiAppConfig): CsiApp {
     const url = new URL(req.url ?? "/", issuer);
     const path = url.pathname;
 
+    // 0. Silence browser favicon requests cleanly (avoids console 426 error)
+    if ((method === "GET" || method === "HEAD") && path === "/favicon.ico") {
+      res.writeHead(204, { "cache-control": "public, max-age=86400" });
+      res.end();
+      return;
+    }
+
     // 1. Public Provider Website
-    if (method === "GET" && path === "/") {
+    if ((method === "GET" || method === "HEAD") && path === "/") {
       res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-      res.end(renderHomePage(issuer));
+      res.end(method === "HEAD" ? undefined : renderHomePage(issuer));
       return;
     }
 
     // 2. Health check
-    if (method === "GET" && path === "/health") {
+    if ((method === "GET" || method === "HEAD") && path === "/health") {
       if (store.simulatedOutage) {
         sendError(res, 503, "PROVIDER_DEGRADED", "Provider is currently unavailable.", true);
+        return;
+      }
+      if (method === "HEAD") {
+        res.writeHead(200, { "content-type": "application/json; charset=utf-8" });
+        res.end();
         return;
       }
       sendJson(res, 200, { status: "ok", csi_version: "1.0", media_retention_seconds: 0 });
@@ -267,8 +279,14 @@ export function createCsiApp(config: CsiAppConfig): CsiApp {
       return;
     }
 
+    // Non-/v1/ unknown paths return 404 (not 426 VERSION_MISMATCH)
+    if (!path.startsWith("/v1/")) {
+      sendError(res, 404, "NOT_FOUND", `Route not found: ${method} ${path}`);
+      return;
+    }
+
     // Simulate outage for all /v1/* endpoints when enabled
-    if (store.simulatedOutage && path.startsWith("/v1/")) {
+    if (store.simulatedOutage) {
       sendError(
         res,
         503,
@@ -457,7 +475,7 @@ export function createCsiApp(config: CsiAppConfig): CsiApp {
       return;
     }
 
-    // 9. Revoke & Signed PurgeReceipt
+    // 9. Revoke & Signed PurgeReceipt (intentionally version-tolerant so clients can always disconnect safely)
     if (method === "POST" && path === "/v1/auth/revoke") {
       const auth = authenticate(req, res);
       if (!auth) return;
@@ -599,11 +617,14 @@ export function createCsiApp(config: CsiAppConfig): CsiApp {
       return;
     }
 
-    // 15. CSI-Sync Event Stream with monotonic cursor & gap recovery
+    // 15. CSI-Sync Event Stream with monotonic cursor & gap recovery (safe numeric parsing)
     if (method === "GET" && path === "/v1/events") {
       const sessionId = url.searchParams.get("session_id") ?? "";
-      const afterSeq = Number(url.searchParams.get("after_seq") ?? "0");
-      const limit = Math.min(Math.max(Number(url.searchParams.get("limit") ?? "100"), 1), 200);
+      const rawAfter = Number(url.searchParams.get("after_seq") ?? "0");
+      const afterSeq = Number.isFinite(rawAfter) && rawAfter >= 0 ? Math.floor(rawAfter) : 0;
+      const rawLimit = Number(url.searchParams.get("limit") ?? "100");
+      const safeLimit = Number.isFinite(rawLimit) ? Math.floor(rawLimit) : 100;
+      const limit = Math.min(Math.max(safeLimit, 1), 200);
       const session = store.sessions.get(sessionId);
       if (!session || session.userId !== user.id) {
         sendError(res, 404, "NOT_FOUND", "Session not found for this account.");
@@ -768,8 +789,12 @@ export function createCsiApp(config: CsiAppConfig): CsiApp {
     keys,
     store,
     handler: (req, res) => {
-      handle(req, res).catch(() => {
+      handle(req, res).catch((err: unknown) => {
         if (!res.headersSent) {
+          if (err instanceof Error && err.message === "BODY_TOO_LARGE") {
+            sendError(res, 413, "PAYLOAD_TOO_LARGE", "Request body exceeds 64 KiB limit.");
+            return;
+          }
           sendError(res, 500, "PROVIDER_DEGRADED", "Unexpected internal error.", true);
         }
       });

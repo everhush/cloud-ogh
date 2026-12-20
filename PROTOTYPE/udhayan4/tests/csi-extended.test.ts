@@ -72,7 +72,7 @@ after(async () => {
   await new Promise<void>((resolve) => server.close(() => resolve()));
 });
 
-describe("Cloud-OGH CSI v1 Extended Rubric Tests (T15-T20)", () => {
+describe("Cloud-OGH CSI v1 Extended Rubric Tests (T15-T24)", () => {
   it("T15: CSI-Sync reports gap_detected=true after transient buffer purge", async () => {
     const token = await createUserToken("gap@example.com");
     const sesRes = await req("/v1/sessions", {
@@ -184,5 +184,46 @@ describe("Cloud-OGH CSI v1 Extended Rubric Tests (T15-T20)", () => {
     const html = await res.text();
     assert.match(html, /Cloud-OGH Reference Provider/);
     assert.match(html, /default: off/);
+  });
+
+  it("T21: GET /favicon.ico returns 204 (no console 426 error)", async () => {
+    const res = await fetch(`${baseUrl}/favicon.ico`);
+    assert.equal(res.status, 204);
+  });
+
+  it("T22: unknown non-/v1/ route returns 404 (not 426 VERSION_MISMATCH)", async () => {
+    const res = await fetch(`${baseUrl}/robots.txt`);
+    assert.equal(res.status, 404);
+    const body = (await res.json()) as { error: { code: string } };
+    assert.equal(body.error.code, "NOT_FOUND");
+  });
+
+  it("T23: oversized request body returns 413 PAYLOAD_TOO_LARGE", async () => {
+    const res = await fetch(`${baseUrl}/v1/accounts/signup`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: "big@example.com", password: "a".repeat(70000) }),
+    });
+    assert.equal(res.status, 413);
+    const body = (await res.json()) as { error: { code: string } };
+    assert.equal(body.error.code, "PAYLOAD_TOO_LARGE");
+  });
+
+  it("T24: /v1/events handles invalid/non-numeric after_seq and limit safely", async () => {
+    const token = await createUserToken("nan@example.com");
+    const sesRes = await req("/v1/sessions", {
+      method: "POST",
+      token,
+      idem: "idem-nan-session-1",
+      body: { title: "Safe Query Test" },
+    });
+    const ses = JSON.parse(sesRes.text) as { session_id: string };
+    const evRes = await req(`/v1/events?session_id=${ses.session_id}&after_seq=abc&limit=xyz`, {
+      token,
+    });
+    assert.equal(evRes.status, 200);
+    const ev = JSON.parse(evRes.text) as { next_seq: number; events: unknown[] };
+    assert.equal(ev.next_seq, 0);
+    assert.equal(ev.events.length, 0);
   });
 });
