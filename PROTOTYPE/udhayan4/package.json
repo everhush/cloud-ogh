@@ -1,0 +1,14 @@
+{
+  "name": "cloud-ogh-csi-reference",
+  "version": "1.0.0-draft",
+  "description": "Zero-Media, Proof-First Cloud Services Interface (CSI v1) reference provider for GSoC 2027 (udhayan4)",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "start": "node src/server.ts",
+    "test": "node --test tests/csi.test.ts"
+  }
+}
