@@ -1,6 +1,6 @@
 # Cloud-OGH: Independent Cloud Service for Streaming Applications
 
-Cloud-OGH is an independently deployable cloud service designed for compatible local-first streaming applications such as [OGH](https://github.com/AOSSIE-Org/Ogh), keeping core media capture, encoding, RTMP/RTMPS multistreaming, and local recordings on users' devices while providing cloud-backed capabilities through an open Cloud Services Interface (CSI).
+Cloud-OGH is an independently deployable cloud service designed for compatible local-first streaming applications such as [OGH](https://github.com/everhush/Ogh), keeping core media capture, encoding, RTMP/RTMPS multistreaming, and local recordings on users' devices while providing cloud-backed capabilities through an open Cloud Services Interface (CSI).
 
 [Report an issue](https://github.com/everhush/cloud-ogh/issues) · [Community](https://discord.gg/5HkAwUjNR) · [AI usage policy](https://everhush.org/ai-policy)
 
