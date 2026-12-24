@@ -18,7 +18,7 @@ export function renderHomePage(issuer: string): string {
 </head>
 <body>
   <h1>Cloud-OGH Reference Provider <span class="badge">CSI v1.0</span></h1>
-  <p>Zero-Media, Proof-First companion service for local-first streaming apps (<code>org.aossie.ogh</code>). Video/audio capture, RTMP multistreaming, and recording archives stay 100% on your device.</p>
+  <p>Zero-Media, Proof-First companion service for local-first streaming apps (<code>com.ogh.app</code>). Video/audio capture, RTMP multistreaming, and recording archives stay 100% on your device.</p>
 
   <div class="card">
     <h2>1. Create Account</h2>

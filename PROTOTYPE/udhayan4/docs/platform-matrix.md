@@ -1,7 +1,7 @@
 # Streaming Platform API & Hosting Feasibility Matrix
 
 **Last verified:** December 20, 2026  
-**Upstream reference:** Reuses on-device feasibility analysis from `AOSSIE-Org/Ogh` issue [#26](https://github.com/AOSSIE-Org/Ogh/issues/26) and open PR [#48 (`ADR-019`)](https://github.com/AOSSIE-Org/Ogh/pull/48) *(note: PR #48 is currently open/unmerged)*.
+**Upstream reference:** Reuses on-device feasibility analysis from `everhush/Ogh` issue [#26](https://github.com/everhush/Ogh/issues/26) and open PR [#48 (`ADR-019`)](https://github.com/everhush/Ogh/pull/48) *(note: PR #48 is currently open/unmerged)*.
 
 ---
 

@@ -5,7 +5,7 @@ Maps every security threat and operational failure mode from the Cloud-OGH pre-e
 | ID | Category | Threat / Failure Mode | Impact | CSI v1 Mitigation | Test |
 | :--- | :--- | :--- | :--- | :--- | :---: |
 | **TM-01** | Spoofing | Malicious/MITM server impersonates a CSI provider | Token theft | HTTPS-only `issuer` exact match + **Ed25519-signed `/.well-known/csi.json`** verified against `/.well-known/jwks.json` | `T1` |
-| **TM-02** | Tampering | OAuth code interception on mobile (`org.aossie.ogh`) | Account takeover | **OAuth 2.0 + PKCE (`S256`) only**; auth codes are single-use with 5-minute TTL | `T2`, `T3` |
+| **TM-02** | Tampering | OAuth code interception on mobile (`com.ogh.app`) | Account takeover | **OAuth 2.0 + PKCE (`S256`) only**; auth codes are single-use with 5-minute TTL | `T2`, `T3` |
 | **TM-03** | Tampering | Incompatible client/server CSI schema version | Silent data corruption | Mandatory `CSI-Version: 1` header; unsupported versions fail closed with `426 Upgrade Required` | `T4` |
 | **TM-04** | Info Disclosure | Cross-account read/write (User B accesses User A's chat/analytics) | Severe privacy breach | Every session, connection, event, and reply enforces strict `subject === auth.subject` checks | `T5` |
 | **TM-05** | Consent Abuse | Provider runs unapproved feature or sends promo spam | Privacy/policy violation | Per-capability consent scopes (`403 CAPABILITY_DENIED`); `promotional_opt_in` defaults strictly to **`false`** | `T6`, `T12` |

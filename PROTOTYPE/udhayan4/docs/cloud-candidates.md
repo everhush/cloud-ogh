@@ -1,10 +1,10 @@
-# Assessment of All Cloud Feature Candidates (`AOSSIE-Org/Ogh#25`)
+# Assessment of All Cloud Feature Candidates (`everhush/Ogh#25`)
 
-Uses the **exact canonical capability IDs** defined in `AOSSIE-Org/Ogh#25`.
+Uses the **exact canonical capability IDs** defined in `everhush/Ogh#25`.
 
 | Capability ID | Decision | Placement | Platform Feasibility | Privacy / Consent | Cost Profile | Rationale |
 | :--- | :---: | :--- | :--- | :--- | :--- | :--- |
-| **`chat.unified`** | **IMPLEMENT (Core)** | Feature-Based | Twitch (WS+REST), YouTube (quota-limited), Kick/IG/FB (webhooks + secrets); TikTok unsupported | Message text transient buffer (configurable TTL, default 24h) | Very low | Proven necessary by `AOSSIE-Org/Ogh#26` & open PR `#48` (`ADR-019`). Client owns UI & explicit single-target reply routing. |
+| **`chat.unified`** | **IMPLEMENT (Core)** | Feature-Based | Twitch (WS+REST), YouTube (quota-limited), Kick/IG/FB (webhooks + secrets); TikTok unsupported | Message text transient buffer (configurable TTL, default 24h) | Very low | Proven necessary by `everhush/Ogh#26` & open PR `#48` (`ADR-019`). Client owns UI & explicit single-target reply routing. |
 | **`chat.moderation`** | **IMPLEMENT (Core)** | Feature-Based | Works cleanly across supported platforms via normalized actions | Audit log minimized (rule ID + actor + timestamp); no raw archives | Very low | High streamer value, tiny compute footprint, persistent across reconnects. |
 | **`analytics.history`** | **IMPLEMENT (Core)** | Feature-Based | Aggregates session counts, message velocity, top intervals *(metadata only)* | Aggregate metrics only; user-deletable; zero video/audio stored | Low | Useful historical view without violating the no-media-archive invariant. |
 | **`provider.notifications`** | **IMPLEMENT (Core)** | Feature-Based | Provider-native (status, maintenance, quota warnings, capability changes) | **Transactional always allowed; promotional strictly opt-in** | Negligible | Required for safe capability negotiation, outage transparency, and consent compliance. |

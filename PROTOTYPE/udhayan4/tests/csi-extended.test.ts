@@ -4,8 +4,8 @@ import { after, before, describe, it } from "node:test";
 import { createCsiApp, type CsiApp } from "../src/app.ts";
 import { sha256Base64Url } from "../src/crypto.ts";
 
-const CLIENT_ID = "org.aossie.ogh";
-const REDIRECT_URI = "org.aossie.ogh://oauth/callback";
+const CLIENT_ID = "com.ogh.app";
+const REDIRECT_URI = "com.ogh.app://oauth/callback";
 
 let server: Server;
 let baseUrl: string;

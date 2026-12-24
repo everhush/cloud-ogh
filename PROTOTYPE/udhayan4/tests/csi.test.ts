@@ -6,8 +6,8 @@ import { createCsiApp, type CsiApp } from "../src/app.ts";
 import { CsiCircuitBreaker } from "../src/client-circuit-breaker.ts";
 import { sha256Base64Url, verifyPayloadEd25519 } from "../src/crypto.ts";
 
-const CLIENT_ID = "org.aossie.ogh";
-const REDIRECT_URI = "org.aossie.ogh://oauth/callback";
+const CLIENT_ID = "com.ogh.app";
+const REDIRECT_URI = "com.ogh.app://oauth/callback";
 
 let server: Server;
 let baseUrl: string;
