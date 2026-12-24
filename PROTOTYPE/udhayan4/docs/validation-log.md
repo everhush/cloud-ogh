@@ -6,9 +6,9 @@
 
 | Session # | Date (UTC) | Client Build (OGH) | Host / URL | Workflows Tested | Blockers / Bugs Found | Retest Status |
 | :---: | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | `PENDING` | `org.aossie.ogh` | `PENDING` | Signup, PKCE connect, live multistream + `chat.unified` | `PENDING` | `PENDING` |
-| 2 | `PENDING` | `org.aossie.ogh` | `PENDING` | Disconnect/revoke (`PurgeReceipt`), reconnect, `CSI-Sync` replay | `PENDING` | `PENDING` |
-| 3 | `PENDING` | `org.aossie.ogh` | `PENDING` | Simulated `503` provider outage — verify local RTMP stays live | `PENDING` | `PENDING` |
+| 1 | `PENDING` | `com.ogh.app` | `PENDING` | Signup, PKCE connect, live multistream + `chat.unified` | `PENDING` | `PENDING` |
+| 2 | `PENDING` | `com.ogh.app` | `PENDING` | Disconnect/revoke (`PurgeReceipt`), reconnect, `CSI-Sync` replay | `PENDING` | `PENDING` |
+| 3 | `PENDING` | `com.ogh.app` | `PENDING` | Simulated `503` provider outage — verify local RTMP stays live | `PENDING` | `PENDING` |
 
 ## 2. Comparison vs. Alternatives
 
