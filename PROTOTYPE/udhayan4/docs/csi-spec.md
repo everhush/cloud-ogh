@@ -7,7 +7,7 @@
 ## 1. Core Invariants
 
 1. **Zero Media Plane:** CSI never carries raw video, encoded RTMP/RTMPS streams, or recording archives.
-2. **Native Public Client Safety:** Mobile/desktop clients (`org.aossie.ogh`) use **OAuth 2.0 Authorization Code + PKCE (S256)** only. No client secrets are ever distributed to native clients.
+2. **Native Public Client Safety:** Mobile/desktop clients (`com.ogh.app`) use **OAuth 2.0 Authorization Code + PKCE (S256)** only. No client secrets are ever distributed to native clients.
 3. **Version Negotiation:** Every request carries `CSI-Version: 1`. Unsupported versions fail closed with `426 Upgrade Required` and a supported-versions array.
 4. **Local Continuity Guarantee:** Clients **must** wrap CSI calls in a circuit breaker. Any `5xx`, timeout, or token revocation transitions the UI to `provider_degraded` / `disconnected` **without interrupting local capture, encoding, or RTMP/RTMPS outputs**.
 5. **Explicit Single-Destination Reply:** `POST /v1/chat/replies` requires an explicit `target_connection_id`. Broadcast / reply-to-all is rejected with `400 Bad Request`.
@@ -26,7 +26,7 @@ Every compliant provider publishes a **Signed Capability Envelope** at `https://
 - `data_residency` (region label)
 - `media_retention_seconds` (`0` for compliant Zero-Media providers)
 - `capabilities[]`: each item declares:
-  - `id` (canonical ID from `AOSSIE-Org/Ogh#25`)
+  - `id` (canonical ID from `everhush/Ogh#25`)
   - `model` (`"feature"` | `"byo_resource"`)
   - `status` (`"available"` | `"degraded"` | `"unsupported"` | `"coming_soon"`)
   - `required_scopes[]`
@@ -39,7 +39,7 @@ Every compliant provider publishes a **Signed Capability Envelope** at `https://
 ## 3. Authentication & Consent Lifecycle
 
 1. Client fetches `/.well-known/csi.json`, validates `issuer` (HTTPS, exact match) and `supported_versions`.
-2. Client opens system browser to `authorization_endpoint` with `code_challenge`, `code_challenge_method=S256`, `state`, `redirect_uri` (native callback for `org.aossie.ogh`), and requested `scope`.
+2. Client opens system browser to `authorization_endpoint` with `code_challenge`, `code_challenge_method=S256`, `state`, `redirect_uri` (native callback for `com.ogh.app`), and requested `scope`.
 3. User signs up / logs in on the **provider website**, reviews **explicit per-capability consent** (purpose + TTL + promotional opt-in toggle defaulting to `false`), and approves.
 4. Client exchanges `code` + `code_verifier` at `token_endpoint` for short-lived `access_token` (`<= 15m`) + rotating `refresh_token`.
 5. On disconnect/revoke (`POST /v1/auth/revoke`), the provider invalidates tokens **and** returns a **`purge_receipt`** (timestamp, subject hash, cleared transient buffer counts, receipt ID).

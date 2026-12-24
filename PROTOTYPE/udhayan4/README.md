@@ -1,14 +1,14 @@
 # Cloud-OGH — GSoC 2027 Prototype (`@udhayan4`)
 
 > **Zero-Media, Proof-First Cloud Services Interface (CSI v1) & Reference Provider**
-> Independently deployable cloud companion for local-first streaming applications such as [OGH](https://github.com/AOSSIE-Org/Ogh).
+> Independently deployable cloud companion for local-first streaming applications such as [OGH](https://github.com/everhush/Ogh).
 
 ## Architecture Boundary (Non-Negotiable)
 
 | Stays Local on Device (OGH) | Provided by Cloud-OGH (CSI v1) |
 | :--- | :--- |
 | Camera / screen capture & encoding | Provider discovery & Ed25519-signed capability envelope |
-| Direct RTMP / RTMPS multistreaming | Native OAuth 2.0 + PKCE (`org.aossie.ogh`) |
+| Direct RTMP / RTMPS multistreaming | Native OAuth 2.0 + PKCE (`com.ogh.app`) |
 | Local recordings & archives | Multi-platform unified chat ingestion & single-target reply (`chat.unified`) |
 | Avatar rendering (VTubing) | Moderation audit, metadata analytics, opt-in notifications |
 | Native unified chat UI & reply routing | Optional pluggable BYO-Resource AI hooks (coming soon) |
@@ -67,9 +67,9 @@ Verified live over Cloudflare Quick Tunnel (`trycloudflare.com`, temporary demo 
 
 ## Documentation & Artifacts
 
-- [`docs/platform-matrix.md`](docs/platform-matrix.md) — Verified API/auth/quota/webhook matrix (YouTube, Twitch, Kick, TikTok LIVE, Instagram Live, Facebook Live), reusing `AOSSIE-Org/Ogh#26` and open PR `#48` (`ADR-019`).
+- [`docs/platform-matrix.md`](docs/platform-matrix.md) — Verified API/auth/quota/webhook matrix (YouTube, Twitch, Kick, TikTok LIVE, Instagram Live, Facebook Live), reusing `everhush/Ogh#26` and open PR `#48` (`ADR-019`).
 - [`docs/provider-models.md`](docs/provider-models.md) — Feature-based vs. Resource-based vs. Adaptive Hybrid comparison.
-- [`docs/cloud-candidates.md`](docs/cloud-candidates.md) — Assessment of all 10 canonical `AOSSIE-Org/Ogh#25` capability IDs.
+- [`docs/cloud-candidates.md`](docs/cloud-candidates.md) — Assessment of all 10 canonical `everhush/Ogh#25` capability IDs.
 - [`docs/csi-spec.md`](docs/csi-spec.md) — CSI v1 specification.
 - [`docs/openapi.yaml`](docs/openapi.yaml) — OpenAPI 3.1 contract.
 - [`docs/threat-model.md`](docs/threat-model.md) — STRIDE & failure-mode matrix mapped to `T1–T14`.

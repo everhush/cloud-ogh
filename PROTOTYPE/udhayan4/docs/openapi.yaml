@@ -4,7 +4,7 @@ info:
   version: 1.0.0-draft
   description: >
     Provider-neutral, Zero-Media Cloud Services Interface for local-first
-    streaming clients such as OGH (org.aossie.ogh).
+    streaming clients such as OGH (com.ogh.app).
   license:
     name: Apache-2.0
     url: https://www.apache.org/licenses/LICENSE-2.0
